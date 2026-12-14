@@ -12,14 +12,71 @@
       -webkit-tap-highlight-color: transparent;
       user-select: none;
     }
+    html {
+      height: 100%;
+    }
     body {
       margin: 0;
       font-family: 'Noto Sans KR', 'Inter', sans-serif;
       background: radial-gradient(circle at top, #1e1b4b 0%, #0f172a 60%, #090d16 100%);
       color: #f8fafc;
       min-height: 100vh;
-      overflow-x: hidden;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
       overscroll-behavior: none;
+    }
+    /* ---------- 16:9 whiteboard / mobile: one screen, no page scroll ---------- */
+    :root { --shell-max: 560px; }
+    @media (min-width: 640px) { :root { --shell-max: 720px; } }
+    @media (min-width: 1024px) { :root { --shell-max: 1000px; } }
+    @media (min-width: 1600px) { :root { --shell-max: 1280px; } }
+
+    #appHeader {
+      width: 100%;
+      max-width: var(--shell-max);
+    }
+    #appMain {
+      width: 100%;
+      max-width: var(--shell-max);
+      min-height: 0;
+      justify-content: flex-start;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+    }
+    body.in-game #appMain { overflow: hidden; }
+    #menuScreen, #resultScreen {
+      flex: 0 0 auto;
+      margin-block: auto;
+      max-height: 100%;
+      overflow-y: auto;
+    }
+    #gameScreen {
+      flex: 1 1 auto;
+      min-height: 0;
+      height: 100%;
+    }
+    #gameHud { height: clamp(48px, 8vh, 76px); }
+    #canvasWrap { flex: 1 1 auto; min-height: 0; }
+    #gameCanvas {
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      display: block;
+    }
+    #oneButtonControls, #fourButtonControls { max-width: none; }
+    #bigOneBtn { height: clamp(76px, 12vh, 150px); }
+    #fourButtonControls .lane-btn { height: clamp(52px, 9.5vh, 116px); }
+    @media (max-width: 479px) {
+      #liveSyncControls { display: none !important; }
+    }
+    @media (max-height: 540px) {
+      #appHeader { height: 44px; }
+      #gameHud { height: 44px; }
+      #bigOneBtn { height: 64px; }
+      #fourButtonControls { padding: 6px; gap: 6px; }
+      #fourButtonControls .lane-btn { height: 48px; }
     }
     .lane-btn {
       transition: filter 0.06s ease, box-shadow 0.06s ease;
@@ -31,10 +88,10 @@
     }
   </style>
 </head>
-<body class="flex flex-col items-center justify-between min-h-screen p-2 sm:p-4">
+<body class="flex flex-col items-center justify-between p-2 sm:p-3">
 
   <!-- Minimal Fixed Header -->
-  <header class="w-full max-w-2xl h-14 flex items-center justify-between gap-2 bg-slate-900/80 border border-slate-700/70 rounded-2xl px-4 backdrop-blur-md shrink-0">
+  <header id="appHeader" class="w-full h-14 flex items-center justify-between gap-2 bg-slate-900/80 border border-slate-700/70 rounded-2xl px-4 backdrop-blur-md shrink-0">
     <div class="flex items-center gap-2.5 min-w-0">
       <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-500 flex items-center justify-center text-lg shrink-0 shadow-lg">
         🎵
@@ -52,7 +109,7 @@
   </header>
 
   <!-- Main Container -->
-  <main class="w-full max-w-2xl flex-1 flex flex-col justify-center my-2 sm:my-3 min-w-0">
+  <main id="appMain" class="w-full flex-1 flex flex-col my-1.5 sm:my-2 min-w-0">
 
     <!-- MENU SCREEN (Clean, Fixed Boxes, Zero Overflow) -->
     <section id="menuScreen" class="bg-slate-900/85 border border-slate-700/80 rounded-3xl p-4 sm:p-6 shadow-2xl backdrop-blur-md space-y-4">
@@ -118,13 +175,13 @@
     <!-- GAME SCREEN (Fixed Layout - No Overflow or Shifting) -->
     <section id="gameScreen" class="hidden flex-col bg-slate-950/95 border border-slate-700/80 rounded-3xl overflow-hidden shadow-2xl">
       <!-- Fixed-Height Top HUD -->
-      <div class="shrink-0 h-14 px-3 sm:px-4 bg-slate-900/95 border-b border-slate-800 flex items-center justify-between gap-2">
+      <div id="gameHud" class="shrink-0 px-3 sm:px-4 bg-slate-900/95 border-b border-slate-800 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
           <button id="quitBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 shrink-0 whitespace-nowrap">
             ← 목록
           </button>
           <div class="min-w-0">
-            <div id="hudSongTitle" class="text-xs sm:text-sm font-extrabold text-white truncate max-w-[100px] sm:max-w-[150px]">1단계</div>
+            <div id="hudSongTitle" class="text-xs sm:text-sm font-extrabold text-white truncate max-w-[110px] sm:max-w-[170px]">1단계</div>
             <div id="hudCombo" class="text-[11px] font-bold text-amber-300 truncate">0 COMBO</div>
           </div>
         </div>
@@ -153,8 +210,8 @@
       </div>
 
       <!-- Rhythm Canvas Area -->
-      <div class="relative w-full flex justify-center bg-slate-950 overflow-hidden">
-        <canvas id="gameCanvas" class="w-full max-w-[520px] h-[400px] sm:h-[450px] block"></canvas>
+      <div id="canvasWrap" class="relative w-full flex justify-center bg-slate-950 overflow-hidden">
+        <canvas id="gameCanvas" class="block"></canvas>
         <div id="judgePopup" class="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center opacity-0 transition-opacity duration-150">
           <div id="judgeText" class="text-2xl sm:text-3xl font-black drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">PERFECT!</div>
         </div>
@@ -164,7 +221,7 @@
       </div>
 
       <!-- Stage 1: 1-Button Control -->
-      <div id="oneButtonControls" class="hidden shrink-0 w-full max-w-[520px] mx-auto p-3 bg-slate-900/95 border-t border-slate-800">
+      <div id="oneButtonControls" class="hidden shrink-0 w-full mx-auto p-3 bg-slate-900/95 border-t border-slate-800">
         <button id="bigOneBtn" type="button" data-lane="0" class="lane-btn w-full h-24 rounded-2xl bg-gradient-to-b from-amber-400 to-amber-600 border-2 border-amber-200 flex items-center justify-center gap-3 shadow-xl">
           <span class="text-2xl">✋</span>
           <span class="text-xl sm:text-2xl font-black text-slate-950">여기를 누르세요!</span>
@@ -172,7 +229,7 @@
       </div>
 
       <!-- Stage 2 & 3: 4-Button Controls -->
-      <div id="fourButtonControls" class="hidden shrink-0 w-full max-w-[520px] mx-auto grid grid-cols-4 gap-2 p-2.5 bg-slate-900/95 border-t border-slate-800">
+      <div id="fourButtonControls" class="hidden shrink-0 w-full mx-auto grid grid-cols-4 gap-2 p-2.5 bg-slate-900/95 border-t border-slate-800">
         <button type="button" data-lane="0" class="lane-btn h-16 sm:h-20 rounded-2xl bg-gradient-to-b from-rose-500 to-rose-700 border-2 border-rose-300/60 flex flex-col items-center justify-center shadow-lg">
           <span class="text-base sm:text-lg font-black text-white">1</span>
           <span class="text-[11px] font-bold text-rose-100/90">D</span>
@@ -552,12 +609,36 @@
       const rect = canvas.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = rect.width * dpr;
-        canvas.height = rect.height * dpr;
+        const nextW = Math.max(1, Math.round(rect.width * dpr));
+        const nextH = Math.max(1, Math.round(rect.height * dpr));
+        if (canvas.width !== nextW || canvas.height !== nextH) {
+          canvas.width = nextW;
+          canvas.height = nextH;
+        }
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
     }
     window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('orientationchange', resizeCanvas);
+    if (window.ResizeObserver) {
+      const canvasObserver = new ResizeObserver(() => resizeCanvas());
+      canvasObserver.observe(canvas);
+      const wrapEl = document.getElementById('canvasWrap');
+      if (wrapEl) canvasObserver.observe(wrapEl);
+    }
+
+    // Every drawn element (lanes, notes, judgment line, keywords) is derived
+    // from the canvas' *current* rendered size, so it stays crisp and inside
+    // the viewport on 16:9 whiteboards as well as phones.
+    function getLayout(w, h) {
+      const numLanes = (state.song && state.song.lanes) || 4;
+      const laneW = w / numLanes;
+      const scale = Math.max(1, Math.min(1.8, w / 560));
+      const noteW = numLanes === 1 ? Math.min(130 * scale, w * 0.34) : Math.min(92 * scale, laneW * 0.68);
+      const noteH = (numLanes === 1 ? 28 : 24) * scale;
+      const hitY = h - Math.max(44, noteH * 1.15);
+      return { numLanes, laneW, scale, noteW, noteH, hitY };
+    }
 
     function showScreen(screenEl) {
       [menuScreen, gameScreen, resultScreen].forEach(el => {
@@ -566,6 +647,8 @@
       });
       screenEl.classList.remove('hidden');
       if (screenEl === gameScreen) screenEl.classList.add('flex');
+      document.body.classList.toggle('in-game', screenEl === gameScreen);
+      if (screenEl === gameScreen) requestAnimationFrame(resizeCanvas);
     }
 
     function attachAudioFile(blobOrFile, name, persist) {
@@ -799,9 +882,10 @@
     function spawnHitVisual(lane, quality) {
       const w = canvas.clientWidth || 400;
       const h = canvas.clientHeight || 420;
-      const hitY = h - 44;
-      const numLanes = state.song.lanes;
-      const laneW = w / numLanes;
+      const L = getLayout(w, h);
+      const hitY = L.hitY;
+      const numLanes = L.numLanes;
+      const laneW = L.laneW;
       const cx = numLanes === 1 ? w / 2 : (lane * laneW + laneW / 2);
       const baseColor = numLanes === 1 ? '#fbbf24' : LANE_COLORS[lane];
       const glowColor = quality === 'PERFECT' ? '#fde047' : '#34d399';
@@ -900,7 +984,8 @@
 
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
-      const hitY = h - 44;
+      const L = getLayout(w, h);
+      const hitY = L.hitY;
       const currentBeat = getCurrentBeat(now);
       const pixelsPerBeat = state.song.speed;
 
@@ -947,8 +1032,8 @@
 
       // ================= DRAW =================
       ctx.clearRect(0, 0, w, h);
-      const numLanes = state.song.lanes;
-      const laneW = w / numLanes;
+      const numLanes = L.numLanes;
+      const laneW = L.laneW;
 
       for (let i = 0; i < numLanes; i++) {
         const x = i * laneW;
@@ -975,7 +1060,7 @@
         const boxX = w * 0.06;
         const boxW = w * 0.88;
         const centerY = h * 0.34;
-        ctx.font = '900 22px "Noto Sans KR", sans-serif';
+        ctx.font = `900 ${Math.round(22 * L.scale)}px "Noto Sans KR", sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
 
@@ -987,7 +1072,7 @@
           if (ctx.measureText(test).width <= boxW - 28 && !l2) l1 = test;
           else l2 = l2 ? l2 + ' ' + wd : wd;
         }
-        const boxH = l2 ? 72 : 50;
+        const boxH = (l2 ? 72 : 50) * L.scale;
 
         ctx.fillStyle = 'rgba(15, 23, 42, 0.80)';
         ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
@@ -1000,8 +1085,8 @@
 
         ctx.fillStyle = 'rgba(253, 224, 71, 0.92)';
         if (l2) {
-          ctx.fillText(l1, w / 2, centerY - 13, boxW - 24);
-          ctx.fillText(l2, w / 2, centerY + 13, boxW - 24);
+          ctx.fillText(l1, w / 2, centerY - 13 * L.scale, boxW - 24);
+          ctx.fillText(l2, w / 2, centerY + 13 * L.scale, boxW - 24);
         } else {
           ctx.fillText(l1, w / 2, centerY, boxW - 24);
         }
@@ -1018,8 +1103,8 @@
       ctx.lineTo(w, hitY);
       ctx.stroke();
 
-      const noteW = numLanes === 1 ? Math.min(130, w * 0.30) : Math.min(92, laneW * 0.68);
-      const noteH = numLanes === 1 ? 28 : 24;
+      const noteW = L.noteW;
+      const noteH = L.noteH;
 
       for (let i = 0; i < numLanes; i++) {
         const cx = i * laneW + laneW / 2;
@@ -1074,7 +1159,9 @@
 
         if (n.label) {
           ctx.fillStyle = numLanes === 1 ? '#0f172a' : '#ffffff';
-          ctx.font = numLanes === 1 ? '900 13px "Noto Sans KR", sans-serif' : 'bold 11px "Noto Sans KR", sans-serif';
+          ctx.font = numLanes === 1
+            ? `900 ${Math.round(13 * L.scale)}px "Noto Sans KR", sans-serif`
+            : `bold ${Math.round(11 * L.scale)}px "Noto Sans KR", sans-serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(n.label, cx, yHead + 1, noteW - 10);
