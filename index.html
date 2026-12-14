@@ -90,6 +90,96 @@
       filter: brightness(1.4);
       box-shadow: 0 0 20px rgba(255, 255, 255, 0.55);
     }
+
+    /* ---------- 헤더 버튼: 넓은 화면 / 좁은 화면 문구 ---------- */
+    .hdr-btn {
+      min-height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lab-narrow { display: none; }
+    #fullscreenBtn.is-on {
+      background: rgba(56, 189, 248, 0.2) !important;
+      border-color: rgba(56, 189, 248, 0.7) !important;
+      color: #e0f2fe !important;
+    }
+
+    /* ---------- 전체 보기(전체화면) ---------- */
+    html.fs-active body {
+      padding-top: max(4px, env(safe-area-inset-top));
+      padding-right: max(4px, env(safe-area-inset-right));
+      padding-bottom: max(4px, env(safe-area-inset-bottom));
+      padding-left: max(4px, env(safe-area-inset-left));
+    }
+    html.fs-active #appHeader { height: 48px; border-radius: 14px; }
+    html.fs-active footer { display: none; }
+    html.fs-active #gameHud { height: clamp(44px, 7vh, 64px); }
+    @media (min-width: 1024px) {
+      html.fs-active { --shell-max: min(1400px, 100%); }
+    }
+    /* 전체화면을 지원하지 않는 브라우저(iOS Safari 등): 헤더를 접어 화면을 넓힌다 */
+    html.fs-fallback #appHeader { height: 40px; }
+    html.fs-fallback #appHeader .brand-icon { width: 26px; height: 26px; font-size: 13px; border-radius: 8px; }
+    html.fs-fallback #appHeader h1 { font-size: 12px; }
+    html.fs-fallback .hdr-btn { min-height: 26px; padding-top: 2px; padding-bottom: 2px; }
+
+    /* ---------- 안내 토스트 ---------- */
+    #appToast {
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      transform: translate(-50%, 8px);
+    }
+    #appToast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* ---------- 세로형 스마트폰 (360px ~ 480px) ---------- */
+    @media (max-width: 480px) {
+      #appHeader { height: 48px; padding-left: 10px; padding-right: 8px; gap: 6px; border-radius: 16px; }
+      #appHeader .brand-icon { width: 30px; height: 30px; border-radius: 10px; font-size: 15px; }
+      #appHeader h1 { font-size: 13px; letter-spacing: -0.02em; }
+      #appHeader .hdr-btns { gap: 4px; }
+      .hdr-btn { padding: 5px 7px; font-size: 11px; border-radius: 9px; min-height: 32px; }
+      .lab-wide { display: none; }
+      .lab-narrow { display: inline; }
+
+      #menuScreen { padding: 12px; border-radius: 20px; }
+      #audioRow { flex-direction: column; align-items: stretch; gap: 8px; }
+      #audioRow .audio-label-wrap { flex: 1 1 auto; }
+      #audioRow .audio-actions { justify-content: flex-end; }
+      .song-card { padding: 12px; gap: 8px; border-radius: 16px; }
+      .song-card .song-title { font-size: 14px; }
+      .song-card .song-sub { font-size: 11px; }
+      .song-card .song-start { padding-top: 6px; padding-bottom: 6px; font-size: 11px; }
+      .song-card .song-badge { font-size: 10px; padding-top: 1px; padding-bottom: 1px; }
+
+      #gameHud { height: 54px; padding-left: 8px; padding-right: 8px; gap: 6px; }
+      #gameHud #quitBtn { padding: 3px 7px; font-size: 11px; }
+      #hudSongTitle { font-size: 11px; max-width: 94px; }
+      #hudCombo { font-size: 10px; }
+      #gameHud .hud-gauge { min-width: 56px; max-width: 160px; margin-left: 2px; margin-right: 2px; }
+      #gameHud .hud-gauge-label { display: none; }
+      #hudEnergyText { font-size: 9px; }
+      #gameHud .hud-score-box { width: 42px; }
+      #gameHud .hud-score-label { font-size: 9px; }
+      #hudScore { font-size: 15px; }
+      #gameHud .hud-energy-track { height: 8px; }
+      #fourButtonControls { padding: 8px; gap: 8px; }
+      #fourButtonControls .lane-btn { border-radius: 14px; }
+      #judgePopup #judgeText { font-size: 22px; }
+    }
+
+    /* 아주 작은 폰(≤359px): 3개 버튼과 제목이 한 줄에 들어가도록 더 조인다 */
+    @media (max-width: 359px) {
+      #appHeader { padding-left: 8px; padding-right: 6px; gap: 4px; }
+      #appHeader .brand-icon { width: 24px; height: 24px; font-size: 12px; border-radius: 8px; }
+      #appHeader h1 { font-size: 12px; }
+      .hdr-btn { padding: 5px 5px; font-size: 10px; }
+      #menuScreen { padding: 10px; }
+      .song-card { padding: 10px; gap: 6px; }
+      .song-card .song-title { font-size: 13px; }
+      .song-card .song-sub { font-size: 10px; }
+      #audioRow .audio-actions { gap: 4px; }
+      #audioRow .audio-actions label, #audioRow .audio-actions button { font-size: 11px; padding-left: 8px; padding-right: 8px; }
+    }
   </style>
 </head>
 <body class="flex flex-col items-center justify-between p-2 sm:p-3">
@@ -97,17 +187,20 @@
   <!-- Minimal Fixed Header -->
   <header id="appHeader" class="w-full h-14 flex items-center justify-between gap-2 bg-slate-900/80 border border-slate-700/70 rounded-2xl px-4 backdrop-blur-md shrink-0">
     <div class="flex items-center gap-2.5 min-w-0">
-      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-500 flex items-center justify-center text-lg shrink-0 shadow-lg">
+      <div class="brand-icon w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-500 flex items-center justify-center text-lg shrink-0 shadow-lg">
         🎵
       </div>
       <h1 class="text-sm sm:text-base font-black text-white truncate">지킴이 리듬</h1>
     </div>
-    <div class="flex items-center gap-1.5 shrink-0">
-      <button id="practiceToggleBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 whitespace-nowrap">
-        연습모드: ON
+    <div class="hdr-btns flex items-center gap-1.5 shrink-0">
+      <button id="practiceToggleBtn" type="button" class="hdr-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 whitespace-nowrap">
+        <span class="lab-wide">연습모드: ON</span><span class="lab-narrow">연습 ON</span>
       </button>
-      <button id="muteBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-slate-600 bg-slate-800 text-slate-200 whitespace-nowrap">
-        🔊 소리 켜짐
+      <button id="muteBtn" type="button" class="hdr-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border border-slate-600 bg-slate-800 text-slate-200 whitespace-nowrap">
+        <span class="lab-wide">🔊 소리 켜짐</span><span class="lab-narrow">🔊 켜짐</span>
+      </button>
+      <button id="fullscreenBtn" type="button" class="hdr-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border border-sky-500/40 bg-sky-500/10 text-sky-300 whitespace-nowrap" aria-pressed="false" aria-label="전체 보기">
+        <span class="lab-wide">⛶ 전체 보기</span><span class="lab-narrow">⛶ 전체</span>
       </button>
     </div>
   </header>
@@ -120,12 +213,12 @@
 
       <!-- Audio File Loader & Export -->
       <div class="bg-slate-800/75 border border-slate-700 rounded-2xl p-3.5 space-y-2.5">
-        <div class="flex items-center justify-between gap-2 min-w-0">
-          <div class="flex items-center gap-2 min-w-0 flex-1">
+        <div id="audioRow" class="flex items-center justify-between gap-2 min-w-0">
+          <div class="audio-label-wrap flex items-center gap-2 min-w-0 flex-1">
             <span class="shrink-0">🎙️</span>
             <span id="customAudioLabel" class="text-xs sm:text-sm font-bold text-white truncate">노래 파일 선택 (선택 사항)</span>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
+          <div class="audio-actions flex items-center gap-1.5 shrink-0 flex-wrap">
             <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-black transition whitespace-nowrap">
               불러오기
               <input id="customAudioInput" type="file" accept="audio/*,video/mp4,.mp4,.mp3,.wav,.m4a" class="hidden" />
@@ -173,7 +266,7 @@
       </div>
 
       <!-- 3 Clear Stage Cards (1-Button -> 4-Button Regular -> 4-Button Expanded) -->
-      <div id="songList" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+      <div id="songList" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3"></div>
     </section>
 
     <!-- GAME SCREEN (Fixed Layout - No Overflow or Shifting) -->
@@ -191,12 +284,12 @@
         </div>
 
         <!-- Music Gauge -->
-        <div class="flex-1 min-w-[80px] max-w-[180px] mx-1">
-          <div class="flex justify-between text-[10px] font-bold mb-0.5">
-            <span class="text-sky-300 truncate">음악 게이지</span>
+        <div class="hud-gauge flex-1 min-w-[80px] max-w-[180px] mx-1">
+          <div class="flex justify-between text-[10px] font-bold mb-0.5 gap-1">
+            <span class="hud-gauge-label text-sky-300 truncate">음악 게이지</span>
             <span id="hudEnergyText" class="text-emerald-300 tabular-nums">70%</span>
           </div>
-          <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+          <div class="hud-energy-track w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
             <div id="hudEnergyBar" class="h-full bg-gradient-to-r from-sky-400 via-emerald-400 to-teal-300 transition-all duration-150" style="width: 70%;"></div>
           </div>
         </div>
@@ -207,8 +300,8 @@
           <button id="liveSyncPlus" type="button" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-200 font-bold">+0.05</button>
         </div>
 
-        <div class="text-right shrink-0 w-14">
-          <div class="text-[10px] text-slate-400 font-semibold">SCORE</div>
+        <div class="hud-score-box text-right shrink-0 w-14">
+          <div class="hud-score-label text-[10px] text-slate-400 font-semibold">SCORE</div>
           <div id="hudScore" class="text-sm sm:text-base font-black text-white tabular-nums truncate">0</div>
         </div>
       </div>
@@ -292,6 +385,9 @@
     </section>
 
   </main>
+
+  <!-- 전체 보기 안내 토스트 -->
+  <div id="appToast" class="fixed left-1/2 bottom-20 z-50 w-max max-w-[88vw] px-3.5 py-2 rounded-xl bg-slate-800/95 border border-slate-600 text-slate-100 text-xs font-bold text-center leading-relaxed shadow-2xl opacity-0 pointer-events-none" role="status" aria-live="polite"></div>
 
   <footer class="text-[11px] text-slate-400 text-center py-1 shrink-0">
     아동학대 예방 교육 리듬 게임 · <b class="text-slate-200">혜성 비트</b>
@@ -593,11 +689,11 @@
       el.innerHTML = SONGS.map(s => `
         <button type="button" data-song="${s.id}" class="song-card bg-slate-800/80 hover:bg-slate-800 border border-slate-700 hover:border-sky-400 rounded-2xl p-4 flex flex-col justify-between gap-3 text-center transition shadow-md min-w-0">
           <div class="space-y-1.5 min-w-0">
-            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${s.badgeClass}">${s.badge}</span>
-            <div class="text-sm sm:text-base font-black text-white truncate">${s.title}</div>
-            <div class="text-xs text-slate-300 font-medium truncate">${s.subtitle}</div>
+            <span class="song-badge inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${s.badgeClass}">${s.badge}</span>
+            <div class="song-title text-sm sm:text-base font-black text-white truncate">${s.title}</div>
+            <div class="song-sub text-xs text-slate-300 font-medium truncate">${s.subtitle}</div>
           </div>
-          <div class="w-full py-2 rounded-xl bg-sky-500 text-slate-950 text-xs font-black">▶ 시작</div>
+          <div class="song-start w-full py-2 rounded-xl bg-sky-500 text-slate-950 text-xs font-black">▶ 시작</div>
         </button>
       `).join('');
 
@@ -637,11 +733,15 @@
     function getLayout(w, h) {
       const numLanes = (state.song && state.song.lanes) || 4;
       const laneW = w / numLanes;
+      // 세로형 폰(<=480px)은 레인 폭이 좁아 노트를 넓게 잡고 글자를 또렷하게 그린다.
+      const narrow = w < 480;
       const scale = Math.max(1, Math.min(1.8, w / 560));
-      const noteW = numLanes === 1 ? Math.min(130 * scale, w * 0.34) : Math.min(92 * scale, laneW * 0.68);
+      const noteW = numLanes === 1
+        ? Math.min(130 * scale, w * 0.34)
+        : Math.min(92 * scale, laneW * (narrow ? 0.84 : 0.68));
       const noteH = (numLanes === 1 ? 28 : 24) * scale;
-      const hitY = h - Math.max(44, noteH * 1.15);
-      return { numLanes, laneW, scale, noteW, noteH, hitY };
+      const hitY = h - Math.max(46, noteH * 1.2);
+      return { numLanes, laneW, scale, noteW, noteH, hitY, narrow };
     }
 
     function showScreen(screenEl) {
@@ -1059,12 +1159,12 @@
       }
 
       // Background Educational Message Card (Strictly clipped & fitted inside box)
-      if (currentBgMsg) {
+      if (currentBgMsg && h >= 240) {
         ctx.save();
-        const boxX = w * 0.06;
-        const boxW = w * 0.88;
-        const centerY = h * 0.34;
-        ctx.font = `900 ${Math.round(22 * L.scale)}px "Noto Sans KR", sans-serif`;
+        const boxX = w * (L.narrow ? 0.07 : 0.06);
+        const boxW = w * (L.narrow ? 0.86 : 0.88);
+        const centerY = h * (L.narrow ? 0.26 : 0.34);
+        ctx.font = `900 ${Math.round((L.narrow ? 17 : 22) * L.scale)}px "Noto Sans KR", sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
 
@@ -1076,10 +1176,11 @@
           if (ctx.measureText(test).width <= boxW - 28 && !l2) l1 = test;
           else l2 = l2 ? l2 + ' ' + wd : wd;
         }
-        const boxH = (l2 ? 72 : 50) * L.scale;
+        const boxH = (l2 ? 60 : 44) * L.scale;
 
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.80)';
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+        // 노트가 앞을 지나가므로 배경 키워드 카드는 반투명하게 유지한다.
+        ctx.fillStyle = L.narrow ? 'rgba(15, 23, 42, 0.52)' : 'rgba(15, 23, 42, 0.72)';
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.3)';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.roundRect(boxX, centerY - boxH / 2, boxW, boxH, 14);
@@ -1089,11 +1190,20 @@
 
         ctx.fillStyle = 'rgba(253, 224, 71, 0.92)';
         if (l2) {
-          ctx.fillText(l1, w / 2, centerY - 13 * L.scale, boxW - 24);
-          ctx.fillText(l2, w / 2, centerY + 13 * L.scale, boxW - 24);
+          ctx.fillText(l1, w / 2, centerY - 12 * L.scale, boxW - 24);
+          ctx.fillText(l2, w / 2, centerY + 12 * L.scale, boxW - 24);
         } else {
           ctx.fillText(l1, w / 2, centerY, boxW - 24);
         }
+        ctx.restore();
+      } else if (currentBgMsg) {
+        // 아주 낮은 가로 화면에서는 카드가 판을 다 가리므로 글자만 작게 보여준다.
+        ctx.save();
+        ctx.font = `900 13px "Noto Sans KR", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = 'rgba(253, 224, 71, 0.85)';
+        ctx.fillText(currentBgMsg, w / 2, 16, w - 24);
         ctx.restore();
       }
 
@@ -1162,18 +1272,130 @@
         ctx.fill();
 
         if (n.label) {
+          const maxTextW = noteW - 12;
+          const baseFont = Math.round((numLanes === 1 ? 13 : 12) * L.scale);
+          const weight = numLanes === 1 ? '900' : 'bold';
+          ctx.font = `${weight} ${baseFont}px "Noto Sans KR", sans-serif`;
+          const measured = ctx.measureText(n.label).width;
+          if (measured > maxTextW && measured > 0) {
+            // 노트 밖으로 글자가 삐져나오지 않도록 글자 크기를 줄여 맞춘다.
+            const fitted = Math.max(8, Math.floor(baseFont * maxTextW / measured));
+            ctx.font = `${weight} ${fitted}px "Noto Sans KR", sans-serif`;
+          }
           ctx.fillStyle = numLanes === 1 ? '#0f172a' : '#ffffff';
-          ctx.font = numLanes === 1
-            ? `900 ${Math.round(13 * L.scale)}px "Noto Sans KR", sans-serif`
-            : `bold ${Math.round(11 * L.scale)}px "Noto Sans KR", sans-serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(n.label, cx, yHead + 1, noteW - 10);
+          ctx.fillText(n.label, cx, yHead + 1, maxTextW);
         }
       }
 
       state.rafId = requestAnimationFrame(gameLoop);
     }
+
+    // =========================================================
+    // 4b. 전체 보기(전체화면) · 화면 넓히기 폴백 · 안내 토스트
+    // =========================================================
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    const appToast = document.getElementById('appToast');
+    let toastTimer = null;
+    let fsFallback = false;
+
+    function showToast(message, ms = 3200) {
+      if (!appToast) return;
+      appToast.textContent = message;
+      appToast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => appToast.classList.remove('show'), ms);
+    }
+
+    function fsElement() {
+      return document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement || null;
+    }
+
+    function setBtnLabels(btn, wide, narrow) {
+      if (!btn) return;
+      const w = btn.querySelector('.lab-wide');
+      const n = btn.querySelector('.lab-narrow');
+      if (w) w.textContent = wide;
+      if (n) n.textContent = narrow;
+      btn.setAttribute('aria-label', wide);
+    }
+
+    function isFullscreenActive() {
+      return !!fsElement() || fsFallback;
+    }
+
+    function syncFullscreenBtn() {
+      if (!fullscreenBtn) return;
+      const on = isFullscreenActive();
+      fullscreenBtn.classList.toggle('is-on', on);
+      fullscreenBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      setBtnLabels(fullscreenBtn, on ? '✕ 전체 해제' : '⛶ 전체 보기', on ? '✕ 전체' : '⛶ 전체');
+    }
+
+    function syncHeaderLabels() {
+      setBtnLabels(document.getElementById('practiceToggleBtn'),
+        practiceMode ? '연습모드: ON' : '연습모드: OFF',
+        practiceMode ? '연습 ON' : '연습 OFF');
+      setBtnLabels(document.getElementById('muteBtn'),
+        isMuted ? '🔇 소리 꺼짐' : '🔊 소리 켜짐',
+        isMuted ? '🔇 꺼짐' : '🔊 켜짐');
+      syncFullscreenBtn();
+    }
+
+    function afterFullscreenChange() {
+      const active = isFullscreenActive();
+      document.documentElement.classList.toggle('fs-active', active);
+      document.documentElement.classList.toggle('fs-fallback', fsFallback && !fsElement());
+      syncFullscreenBtn();
+      // 전체화면 진입·해제 직후 캔버스를 새 화면 크기에 맞게 다시 맞춘다.
+      resizeCanvas();
+      requestAnimationFrame(() => {
+        resizeCanvas();
+        requestAnimationFrame(resizeCanvas);
+      });
+      setTimeout(resizeCanvas, 260);
+    }
+
+    async function toggleFullscreen() {
+      if (fsFallback && !fsElement()) {
+        fsFallback = false;
+        afterFullscreenChange();
+        showToast('전체 보기를 해제했어요.', 1800);
+        return;
+      }
+      if (fsElement()) {
+        try {
+          if (document.exitFullscreen) await document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          else if (document.msExitFullscreen) document.msExitFullscreen();
+        } catch {
+          showToast('전체 화면을 닫지 못했어요. 브라우저의 뒤로 가기를 한 번 눌러 주세요.', 2600);
+        }
+        return;
+      }
+      const el = document.documentElement;
+      const request = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+      try {
+        if (!request) throw new Error('unsupported');
+        let result;
+        try {
+          result = request.call(el, { navigationUI: 'hide' });
+        } catch {
+          result = request.call(el);
+        }
+        if (result && typeof result.then === 'function') await result;
+        afterFullscreenChange();
+      } catch {
+        // iOS Safari·앱 내장 브라우저는 전체 화면을 지원하지 않는다 → 헤더를 접어 화면을 넓힌다.
+        fsFallback = true;
+        afterFullscreenChange();
+        showToast('이 브라우저는 전체 화면을 지원하지 않아 위쪽을 접어 화면을 넓혔어요. 다시 누르면 원래대로 돌아와요.', 4200);
+      }
+    }
+
+    ['fullscreenchange', 'webkitfullscreenchange', 'MSFullscreenChange'].forEach(ev =>
+      document.addEventListener(ev, afterFullscreenChange));
 
     // =========================================================
     // 5. EVENT LISTENERS
@@ -1263,16 +1485,21 @@
     document.getElementById('backToMenuBtn').addEventListener('click', () => stopGame(false));
     document.getElementById('replayBtn').addEventListener('click', () => { if (state.song) startGame(state.song); });
 
-    document.getElementById('muteBtn').addEventListener('click', (e) => {
+    document.getElementById('muteBtn').addEventListener('click', () => {
       ensureAudio();
       isMuted = !isMuted;
-      e.currentTarget.textContent = isMuted ? '🔇 소리 꺼짐' : '🔊 소리 켜짐';
+      syncHeaderLabels();
+      if (customAudioEl) customAudioEl.volume = isMuted ? 0 : Math.max(0.15, musicDuckFactor);
     });
 
-    document.getElementById('practiceToggleBtn').addEventListener('click', (e) => {
+    document.getElementById('practiceToggleBtn').addEventListener('click', () => {
       practiceMode = !practiceMode;
-      e.currentTarget.textContent = practiceMode ? '연습모드: ON' : '연습모드: OFF';
+      syncHeaderLabels();
     });
+
+    if (fullscreenBtn) fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+    window.addEventListener('resize', syncHeaderLabels);
 
     document.getElementById('toggleSettingsBtn').addEventListener('click', () => {
       document.getElementById('customSyncPanel').classList.toggle('hidden');
@@ -1371,6 +1598,7 @@
 
     window.addEventListener('load', async () => {
       renderSongList();
+      syncHeaderLabels();
       resizeCanvas();
       if (window.EMBEDDED_AUDIO && window.EMBEDDED_AUDIO.dataUrl) {
         try {
