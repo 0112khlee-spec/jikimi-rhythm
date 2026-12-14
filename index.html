@@ -115,9 +115,9 @@
     html.fs-active #appHeader { height: 48px; border-radius: 14px; }
     html.fs-active footer { display: none; }
     html.fs-active #gameHud { height: clamp(44px, 7vh, 64px); }
-    @media (min-width: 1024px) {
-      html.fs-active { --shell-max: min(1400px, 100%); }
-    }
+    /* 16:9 전자칠판에서 전체 보기는 화면 폭을 끝까지 쓴다 */
+    html.fs-active { --shell-max: 100%; }
+    html.fs-active #appHeader, html.fs-active #appMain { border-radius: 14px; }
     /* 전체화면을 지원하지 않는 브라우저(iOS Safari 등): 헤더를 접어 화면을 넓힌다 */
     html.fs-fallback #appHeader { height: 40px; }
     html.fs-fallback #appHeader .brand-icon { width: 26px; height: 26px; font-size: 13px; border-radius: 8px; }
