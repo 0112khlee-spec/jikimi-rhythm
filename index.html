@@ -1247,30 +1247,13 @@
         }
       }
 
-      // Background Lyric / Keyword Card (Strictly clipped & fitted inside box)
-      if ((currentBgMsg || currentBgSub) && h >= 240) {
-        ctx.save();
+      // 배경 가사 카드 배경: 노트가 앞을 지나가므로 반투명하게 유지하고, 글자는 노트 위에 따로 그린다.
+      if (currentBgMsg && h >= 240) {
         const boxX = w * (L.narrow ? 0.06 : 0.05);
         const boxW = w * (L.narrow ? 0.88 : 0.9);
         const centerY = h * (L.narrow ? 0.24 : 0.31);
-        const maxTextW = boxW - 26;
-        const hasSub = !!currentBgSub;
-        const mainBase = Math.round((L.narrow ? 17 : 24) * L.scale);
-        const subBase = Math.round((L.narrow ? 11 : 14) * L.scale);
-        const boxH = (hasSub ? 74 : 46) * L.scale;
-
-        // 글자가 카드 밖으로 나가지 않도록 글자 크기를 줄여 맞춘다.
-        const fitText = (text, base, weight) => {
-          let size = base;
-          ctx.font = `${weight} ${size}px "Noto Sans KR", sans-serif`;
-          const measured = ctx.measureText(text).width;
-          if (measured > maxTextW && measured > 0) {
-            size = Math.max(9, Math.floor(base * maxTextW / measured));
-            ctx.font = `${weight} ${size}px "Noto Sans KR", sans-serif`;
-          }
-        };
-
-        // 노트가 앞을 지나가므로 배경 카드는 반투명하게 유지한다.
+        const boxH = 46 * L.scale;
+        ctx.save();
         ctx.fillStyle = L.narrow ? 'rgba(15, 23, 42, 0.56)' : 'rgba(15, 23, 42, 0.72)';
         ctx.strokeStyle = currentBgKind === 'line' ? 'rgba(56, 189, 248, 0.32)' : 'rgba(148, 163, 184, 0.38)';
         ctx.lineWidth = 1.5;
@@ -1278,22 +1261,6 @@
         ctx.roundRect(boxX, centerY - boxH / 2, boxW, boxH, 14);
         ctx.fill();
         ctx.stroke();
-        ctx.clip();
-
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = currentBgKind === 'intro' ? 'rgba(186, 230, 253, 0.97)'
-                      : currentBgKind === 'outro' ? 'rgba(167, 243, 208, 0.97)'
-                      : 'rgba(253, 224, 71, 0.97)';
-        fitText(currentBgMsg, mainBase, '900');
-        ctx.fillText(currentBgMsg, w / 2, hasSub ? centerY - 15 * L.scale : centerY);
-
-        if (hasSub) {
-          // 다음 가사를 미리 보여 주면 따라 부르기 쉬워진다.
-          ctx.fillStyle = currentBgKind === 'line' ? 'rgba(186, 230, 253, 0.72)' : 'rgba(226, 232, 240, 0.62)';
-          fitText(currentBgSub, subBase, '700');
-          ctx.fillText(currentBgSub, w / 2, centerY + 17 * L.scale);
-        }
         ctx.restore();
       } else if (currentBgMsg) {
         // 아주 낮은 가로 화면에서는 카드가 판을 다 가리므로 글자만 작게 보여준다.
@@ -1386,6 +1353,34 @@
           ctx.textBaseline = 'middle';
           ctx.fillText(n.label, cx, yHead + 1, maxTextW);
         }
+      }
+
+      // 배경 가사/키워드 글자: 노트 위에 그려 노트가 앞을 지나가도 가사가 가려지지 않게 한다.
+      if (currentBgMsg && h >= 240) {
+        ctx.save();
+        const boxW = w * (L.narrow ? 0.88 : 0.9);
+        const centerY = h * (L.narrow ? 0.24 : 0.31);
+        const maxTextW = boxW - 26;
+        const mainBase = Math.round((L.narrow ? 17 : 24) * L.scale);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        let size = mainBase;
+        ctx.font = `900 ${size}px "Noto Sans KR", sans-serif`;
+        const measured = ctx.measureText(currentBgMsg).width;
+        if (measured > maxTextW && measured > 0) {
+          size = Math.max(9, Math.floor(mainBase * maxTextW / measured));
+          ctx.font = `900 ${size}px "Noto Sans KR", sans-serif`;
+        }
+        // 어떤 배경 위에서도 읽히도록 어두운 테두리를 두른다.
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = Math.max(3, size * 0.24);
+        ctx.strokeStyle = 'rgba(2, 6, 23, 0.9)';
+        ctx.strokeText(currentBgMsg, w / 2, centerY);
+        ctx.fillStyle = currentBgKind === 'intro' ? '#bae6fd'
+                      : currentBgKind === 'outro' ? '#a7f3d0'
+                      : '#fde047';
+        ctx.fillText(currentBgMsg, w / 2, centerY);
+        ctx.restore();
       }
 
       state.rafId = requestAnimationFrame(gameLoop);
