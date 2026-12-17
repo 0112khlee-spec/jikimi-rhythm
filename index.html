@@ -479,7 +479,7 @@
     const SONG_LYRICS = {
       name: '소중한 나를 지키는 약속',
       cues: [
-        { t: 0.00, text: '♪ 소중한 나를 지키는 약속', sub: '전주 · 곧 1절이 시작돼요', kind: 'intro' },
+        { t: 0.00, text: '♪ 소중한 나를 지키는 약속 (전주)', kind: 'intro' },
         { t: 12.20, text: '몸과 마음은 소중해' },
         { t: 14.10, text: '누구도 다치게 못 해' },
         { t: 16.64, text: '때리는 신체학대 안 돼요' },
@@ -511,7 +511,7 @@
         { t: 126.36, text: '안전한 곳으로' },
         { t: 129.74, text: '얼른 피해요' },
         { t: 132.36, text: '믿는 어른에게 (OK!) 바로 알려요' },
-        { t: 141.20, text: '약속을 기억해요!', sub: '끝까지 함께했어요 👏', kind: 'outro' }
+        { t: 141.20, text: '약속을 기억해요! 수고했어요 ✋', kind: 'outro' }
       ]
     };
 
@@ -1181,9 +1181,8 @@
         if (lyricIdx !== state.lastMsgIdx) {
           state.lastMsgIdx = lyricIdx;
           const cue = lyricIdx >= 0 ? cues[lyricIdx] : null;
-          const nextCue = cues[lyricIdx + 1] || null;
           currentBgMsg = cue ? cue.text : '';
-          currentBgSub = cue ? (cue.sub || (nextCue ? nextCue.text : '')) : '';
+          currentBgSub = '';
           currentBgKind = cue ? (cue.kind || 'line') : 'line';
         }
       } else {
@@ -1256,7 +1255,7 @@
         const centerY = h * (L.narrow ? 0.24 : 0.31);
         const maxTextW = boxW - 26;
         const hasSub = !!currentBgSub;
-        const mainBase = Math.round((L.narrow ? 16 : 21) * L.scale);
+        const mainBase = Math.round((L.narrow ? 17 : 24) * L.scale);
         const subBase = Math.round((L.narrow ? 11 : 14) * L.scale);
         const boxH = (hasSub ? 74 : 46) * L.scale;
 
